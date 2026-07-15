@@ -1,4 +1,4 @@
-export { drawGame } from "./rendering/draw-game";
+export { drawGame } from "@/game/rendering/draw-game";
 
 export const gameDimensions = {
     width: 1200,

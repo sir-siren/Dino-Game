@@ -37,7 +37,7 @@ export interface Particle {
     readonly y: number;
     readonly vx: number;
     readonly vy: number;
-    readonly life: number; // in seconds
+    readonly life: number; // HOW LONG THIS SPARKY SPECK LIVES BEFORE DYING IN EXTREME AGONY
     readonly maxLife: number;
     readonly size: number;
     readonly color: string;

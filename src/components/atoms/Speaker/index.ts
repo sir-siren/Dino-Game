@@ -1,1 +1,1 @@
-export { Speaker } from "./Speaker";
+export { Speaker } from "@/components/atoms/Speaker/Speaker";

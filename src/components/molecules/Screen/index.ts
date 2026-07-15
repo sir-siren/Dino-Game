@@ -1,2 +1,2 @@
-export { Screen } from "./Screen";
-export type { ScreenProps } from "./Screen";
+export { Screen } from "@/components/molecules/Screen/Screen";
+export type { ScreenProps } from "@/components/molecules/Screen/Screen";

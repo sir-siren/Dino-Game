@@ -1,2 +1,2 @@
-export { Hud } from "./Hud";
-export type { HudProps } from "./Hud";
+export { Hud } from "@/components/molecules/Hud/Hud";
+export type { HudProps } from "@/components/molecules/Hud/Hud";

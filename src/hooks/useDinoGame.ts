@@ -94,14 +94,14 @@ export const useDinoGame = () => {
                     playSound(milestoneSoundUrl);
                     break;
                 case "game-over":
-                    // Save high score to storage immediately
+                    // YEET THE HIGHSCORE INTO LOCALSTORAGE BEFORE THE BROWSER CRASHES OR THE USER RAGE QUITS
                     try {
                         window.localStorage.setItem(
                             STORAGE_KEY,
                             String(modelRef.current.state.highScore),
                         );
                     } catch {
-                        // Ignore storage issues
+                        // IF LOCALSTORAGE IS DEAD AND WE CANNOT SAVE, DO NOT PANIC, JUST CRY SILENTLY
                     }
                     break;
                 default:
@@ -149,7 +149,7 @@ export const useDinoGame = () => {
         };
 
         if (wasOn) {
-            // Powering off: clear canvas to black screen
+            // POWER OUTAGE EMULATION: PAINT THE CANVAS Pitch BLACK TO SHOW HE IS DEAD
             if (model.canvas) {
                 const context = model.canvas.getContext("2d");
                 if (context) {
@@ -188,7 +188,7 @@ export const useDinoGame = () => {
         modelRef.current.canvas = canvas;
     }, []);
 
-    // Load sprite assets
+    // GRAB THE DINO SPRITESHEET OR ELSE WE DRAW ABSOLUTELY NOTHING
     useEffect(() => {
         const model = modelRef.current;
         const image = new Image();
@@ -198,7 +198,7 @@ export const useDinoGame = () => {
         };
     }, []);
 
-    // Keyboard controls
+    // KEYBOARD SNIFFER: CAPTURE JUMP AND DUCK ACTIONS FROM STRESSED PLAYER
     useEffect(() => {
         const keyDown = (event: KeyboardEvent): void => {
             const model = modelRef.current;
@@ -235,7 +235,7 @@ export const useDinoGame = () => {
         };
     }, [reset]);
 
-    // Game loop
+    // THE EPIC 120HZ TICK ENGINE OF ABSOLUTE CHAOS AND LAG CAP CONTROLS
     useEffect(() => {
         let frameId = 0;
         let accumulatedTime = 0;
@@ -249,50 +249,50 @@ export const useDinoGame = () => {
             let elapsed = (time - model.lastTime) / 1000;
             model.lastTime = time;
 
-            // Cap elapsed to avoid "spiral of death" during high lag
+            // PREVENT SPIRAL OF DEATH: CAP ELAPSED TIME AT 100MS SO MY CALCULATIONS DON'T EXPLODE UNDER HEAVY LAG
             if (elapsed > 0.1) elapsed = 0.1;
 
-            // Gamepad input handling
+            // GAMEPAD SNIFFER: DETECT CONTROLLERS SO CONSOLE GAMERS CAN SPREAD THEIR SUFFERING
             const pad =
                 navigator.getGamepads?.().find((gamepad) => gamepad !== null) ??
                 null;
             const gamepadJump = Boolean(
-                pad?.buttons[0]?.pressed || // A
-                pad?.buttons[2]?.pressed || // X
-                pad?.buttons[12]?.pressed, // D-pad Up
+                pad?.buttons[0]?.pressed || // A BUTTON
+                pad?.buttons[2]?.pressed || // X BUTTON
+                pad?.buttons[12]?.pressed, // D-PAD UP
             );
             const gamepadDuck = Boolean(
-                pad?.buttons[1]?.pressed || // B
-                pad?.buttons[13]?.pressed, // D-pad Down
+                pad?.buttons[1]?.pressed || // B BUTTON
+                pad?.buttons[13]?.pressed, // D-PAD DOWN
             );
 
-            // Connect/disconnect gamepad status
+            // CHECK IF THEY UNPLUGGED THE CONTROLLER IN EXTREME ANGER
             const nextController = pad?.id ?? null;
             if (nextController !== model.controller) {
                 model.controller = nextController;
                 publish();
             }
 
-            // Keyboard/Gamepad + mobile overrides
+            // GATHER EVERY SINGLE SIGNAL OF DESPERATE LEAP OR SQUAT
             const activeJump =
                 inputKeysRef.current.jump ||
                 gamepadJump ||
                 externalActionsRef.current.jumpPressed;
 
-            // Check if touch duck or keyboard duck is active
+            // IS THE MOBILE ON-SCREEN DUCK ACTIVE OR DO WE SQUAT VIA KEYS
             const isDuckOverridden =
                 externalActionsRef.current.duckOverride !== null;
             const activeDuck = isDuckOverridden
                 ? (externalActionsRef.current.duckOverride ?? false)
                 : inputKeysRef.current.duck || gamepadDuck;
 
-            // Reset one-shot external actions
+            // RESET THE ONE-SHOT INSTRUCTIONS SO WE DONT JUMP FOREVER
             externalActionsRef.current.jumpPressed = false;
 
             if (model.state.poweredOn && model.state.status === "running") {
                 accumulatedTime += elapsed;
 
-                // Physics update
+                // TICK THE SIMULATION: ADVANCE DINO AT FIXED TIME INTERVALS
                 while (accumulatedTime >= FIXED_DT) {
                     const { nextState, events } = tickGame(
                         model.state,
@@ -304,13 +304,13 @@ export const useDinoGame = () => {
                     model.state = nextState;
                     accumulatedTime -= FIXED_DT;
 
-                    // Handle sound effects and save triggers
+                    // SPIT AUDIO EFFECTS: BARK ON JUMP, CRASH ON HIT, BELL ON MILESTONE
                     for (const event of events) {
                         handleEngineEvent(event);
                     }
                 }
             } else {
-                // If game is not active, run decorative elements (clouds, screenshake, particles)
+                // IDLE MODE: DRIFT DECORATIVE STUFF WHILE THEY DECIDE TO PRESS PLAY
                 const { nextState } = tickGame(
                     model.state,
                     { jump: activeJump, duck: activeDuck },
@@ -319,10 +319,10 @@ export const useDinoGame = () => {
                     Math.random,
                 );
                 model.state = nextState;
-                accumulatedTime = 0; // reset accumulator
+                accumulatedTime = 0; // RESET TIME BUFFER BACK TO ZERO
             }
 
-            // Canvas drawing
+            // ART STATION: DRAW THE GAME ON SCREEN IF DINO IS ALIVE
             if (model.canvas && model.state.poweredOn) {
                 drawGame(model.canvas, {
                     sprite: model.sprite,

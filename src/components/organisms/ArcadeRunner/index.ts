@@ -1,2 +1,2 @@
-export { ArcadeRunner } from "./ArcadeRunner";
-export type { ArcadeRunnerProps } from "./ArcadeRunner";
+export { ArcadeRunner } from "@/components/organisms/ArcadeRunner/ArcadeRunner";
+export type { ArcadeRunnerProps } from "@/components/organisms/ArcadeRunner/ArcadeRunner";

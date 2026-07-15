@@ -1,7 +1,7 @@
 import { cn } from "@/lib/cn";
 import type { GameSnapshot } from "@/game/types";
-import { Hud } from "../Hud";
-import { Button } from "../../atoms/Button";
+import { Hud } from "@/components/molecules/Hud";
+import { Button } from "@/components/atoms/Button";
 
 export interface ScreenProps {
     readonly snapshot: GameSnapshot;
@@ -40,7 +40,7 @@ export const Screen = ({
 
             {snapshot.poweredOn && <Hud snapshot={snapshot} />}
 
-            {/* Overlays */}
+            {/* IF THE SCREEN IS BLACK, IT MEANS IT IS LITERALLY DEAD. SHOW THIS SO THE USER DOES NOT HURL THE ARCADE CABINET OUT OF A WINDOW */}
             {!snapshot.poweredOn && (
                 <div className="overlay overlay--power-off">
                     <p>SYSTEM OFFLINE</p>

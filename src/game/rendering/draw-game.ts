@@ -1,5 +1,5 @@
-import { GAME_WIDTH, GAME_HEIGHT, GROUND_Y } from "../engine/constants";
-import type { GameState, Obstacle } from "../engine/types";
+import { GAME_WIDTH, GAME_HEIGHT, GROUND_Y } from "@/game/engine/constants";
+import type { GameState, Obstacle } from "@/game/engine/types";
 
 interface DrawGameInput {
     readonly sprite: HTMLImageElement | null;
@@ -41,7 +41,7 @@ const drawDino = (
     const { runner, status } = state;
     const isCrashed = status === "game-over";
 
-    // Blinking effect when invulnerable
+    // FLASH LIKE A GLITCHING NEON SIGN TO SHOW WE ARE TEMPORARILY IMMORTAL
     if (runner.invulnerableTimeRemaining > 0) {
         const blinkSec = Math.floor(runner.invulnerableTimeRemaining / 0.1);
         if (blinkSec % 2 === 0) return;
@@ -57,12 +57,12 @@ const drawDino = (
     if (isCrashed) {
         sourceX = 2118; // crashed eyes frame
     } else if (runner.y < GROUND_Y - runner.height) {
-        // In the air: determine frame based on jumps
+        // MID-AIR LEVITATION STATUS: CHECK IF WE ARE DOING AN UNHINGED DOUBLE FLIP
         if (runner.jumps === 2) {
-            // Spin/double jump frame (using running legs for simplicity, or static jump)
+            // DOUBLE LEAP LEGS SPINNING IN ABSOLUTE DESPERATION
             sourceX = 1854 + frame * 88;
         } else {
-            sourceX = 1678; // static jump
+            sourceX = 1678; // JUST HOVERING THERE LIKE A SAD SACK OF PIXELS
         }
     } else if (duck) {
         sourceX = 2206 + frame * 118;
@@ -71,7 +71,7 @@ const drawDino = (
         sourceX = 1854 + frame * 88;
     }
 
-    // Align visual feet to ground: sprite height is visually 47px
+    // MATH TRICKERY: MAKE SURE HIS STUPID FEET ALIGN PRECISELY TO THE GROUND LINE
     const visualY = duck ? GROUND_Y - 47 : runner.y;
     const visualWidth = duck ? 59 : 44;
     const visualHeight = 47;
@@ -97,7 +97,7 @@ const drawObstacle = (
     time: number,
 ): void => {
     if (obstacle.type === "bird") {
-        // Flapping wings animation frame
+        // BIRD FLAPS WINGS RAPIDLY IN AN EFFORT TO END YOUR HIGHSCORE RUN
         const frame = Math.floor(time / 100) % 2;
         sprite(
             context,
@@ -141,14 +141,14 @@ export const drawGame = (
 
     context.save();
 
-    // 1. Screenshake translation
+    // 1. EARTHQUAKE GENERATION: SHAKE THE CANVAS VIOLENTLY SO THE PLAYER FEELS THE PAIN
     if (state.screenshake > 0) {
         const shakeX = (Math.random() - 0.5) * state.screenshake;
         const shakeY = (Math.random() - 0.5) * state.screenshake;
         context.translate(shakeX, shakeY);
     }
 
-    // 2. Day/Night canvas-level filter representation
+    // 2. RETROPUNK MATRIX INVERSION: SWITCH COLOR PALETTE TO SAVE EYE HEALTH IN THE DARK
     if (state.nightMode) {
         context.filter = "invert(90%) hue-rotate(180deg)";
     } else {
@@ -164,13 +164,13 @@ export const drawGame = (
         return;
     }
 
-    // 3. Render Clouds (parallax background)
+    // 3. CLOUDS: RENDER THE PARALLAX ILLUSION OF FLOATING SERENITY
     for (const cloud of state.clouds) {
         sprite(context, spriteImage, 166, 2, 92, 28, cloud.x, cloud.y, 92, 28);
     }
 
-    // 4. Render Ground (scrolling)
-    // The ground scrolls in sync with the state's total distance travelled
+    // 4. SCROLLING PAVEMENT: RENDER THE GROUND SO IT LOOKS LIKE DINO IS RUNNING BUT HE IS ACTUALLY STATIC
+    // MATH SYNC: SCROLL GROUND TILES WITH THE DISTANCE TRAVELLED SO HE IS NOT RUNNING IN PLACE
     const groundX = -(state.totalDistanceTravelled % 1200);
     sprite(
         context,
@@ -197,28 +197,27 @@ export const drawGame = (
         24,
     );
 
-    // 5. Render Obstacles
+    // 5. CACTUS & BIRD APOCALYPSE: DRAW THE DESTRUCTIVE RECTANGLES
     for (const obstacle of state.obstacles) {
         drawObstacle(context, spriteImage, obstacle, time);
     }
 
-    // 6. Render Particles
+    // 6. EXPLOSION DEBRIS: RENDER EVERY TINY SPECK OF DUST AND SPARK
     for (const p of state.particles) {
         context.save();
-        // Remove filters for particles to let their colorful bursts pop if needed,
-        // but keeping it simple: just fill rectangles of their current colors.
+        // REMOVE FILTERS SO PARTICLE BURSTS POP IN FULL COLOR IF NEEDED
         context.fillStyle = p.color;
         context.globalAlpha = p.life / p.maxLife;
         context.fillRect(p.x, p.y, p.size, p.size);
         context.restore();
     }
 
-    // 7. Render Dino
+    // 7. THE SAURUS HIMSELF: RENDER THE GOD OF CHROME RUNNING
     drawDino(context, spriteImage, state, time);
 
     context.restore(); // Restore screenshake and nightmode translation/filter
 
-    // 8. Milestone Flashing Overlay
+    // 8. SCORE FLASHBANG: BLIND THE USER WITH WHITE SCREEN OVERLAY ON 100 SCORE MILESTONES
     if (state.milestoneFlashing > 0) {
         context.save();
         context.fillStyle = `rgba(255, 255, 255, ${Math.min(0.4, state.milestoneFlashing * 0.5)})`;

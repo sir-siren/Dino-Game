@@ -1,5 +1,5 @@
 import { expect, test, describe } from "bun:test";
-import { initGameState, tickGame } from "../src/game/engine/state";
+import { initGameState, tickGame } from "@/game/engine/state";
 import {
     GROUND_Y,
     DINO_HEIGHT,
@@ -14,11 +14,11 @@ import {
     BIRD_HEIGHT_LOW,
     BIRD_WIDTH,
     BIRD_HEIGHT,
-} from "../src/game/engine/constants";
-import type { InputKeys } from "../src/game/engine/types";
+} from "@/game/engine/constants";
+import type { InputKeys } from "@/game/engine/types";
 
 describe("Dino Runner Game Engine - Pure State Updates", () => {
-    // Constant random generator for deterministic testing
+    // deterministic testing: FORCE MATH.RANDOM TO BE CONSTANT SO OUR CHECKS DON'T FLIP OUT AND DIE RANDOM DEATHS
     const mockRandom =
         (val = 0.5) =>
         () =>
@@ -55,12 +55,12 @@ describe("Dino Runner Game Engine - Pure State Updates", () => {
                 ...state.runner,
                 y: GROUND_Y - DINO_HEIGHT - 100, // 100px in the air
                 velocity: 0,
-                dustTimer: 10, // prevent particle generation
+                dustTimer: 10, // CRITICAL DUST CAPPING SO DUST DOES NOT SWALLOW RANDOM FLOATS
             },
         };
 
         const keys: InputKeys = { jump: false, duck: false };
-        const dt = 0.1; // 100ms
+        const dt = 0.1; // 100ms FRAME TICK
         const { nextState } = tickGame(state, keys, dt, 1000, mockRandom());
 
         // Under gravity, velocity should increase downward
@@ -77,7 +77,7 @@ describe("Dino Runner Game Engine - Pure State Updates", () => {
             runner: {
                 ...state.runner,
                 y: GROUND_Y - DINO_HEIGHT - 5, // slightly in the air
-                velocity: 100, // falling down
+                velocity: 100, // FALLING DOWN LIKE A STONE
                 jumps: 1,
                 dustTimer: 10,
             },
@@ -102,7 +102,7 @@ describe("Dino Runner Game Engine - Pure State Updates", () => {
         let state = initGameState(100);
         state = { ...state, status: "running" };
 
-        // Press jump
+        // SMASH JUMP KEY
         const keys: InputKeys = { jump: true, duck: false };
         const { nextState, events } = tickGame(
             state,
@@ -125,10 +125,10 @@ describe("Dino Runner Game Engine - Pure State Updates", () => {
             status: "running",
             runner: {
                 ...state.runner,
-                y: GROUND_Y - DINO_HEIGHT - 50, // in the air
+                y: GROUND_Y - DINO_HEIGHT - 50, // FLOATING IN DEFIANCE
                 velocity: -100,
                 jumps: 1,
-                jumpKeyPressedLastFrame: false, // key was not pressed last frame
+                jumpKeyPressedLastFrame: false, // ENSURE HE DIDN'T PREVIOUSLY MASH JUMP
                 dustTimer: 10,
             },
         };
@@ -169,7 +169,7 @@ describe("Dino Runner Game Engine - Pure State Updates", () => {
             status: "running",
             runner: {
                 ...state.runner,
-                invulnerableTimeRemaining: 10, // make invulnerable to prevent clearing obstacles on collision
+                invulnerableTimeRemaining: 10, // FORCE GOD MODE SO WE CAN SAFELY SPEED TICK WITHOUT DEATH CLEANSING
                 dustTimer: 10,
             },
             obstacles: [
@@ -196,8 +196,8 @@ describe("Dino Runner Game Engine - Pure State Updates", () => {
         const dt = 0.1;
         const { nextState } = tickGame(state, keys, dt, 1000, mockRandom());
 
-        const expectedSpeed = INITIAL_SPEED; // initial score = 0, speed = INITIAL_SPEED
-        expect(nextState.obstacles).toHaveLength(1); // obs-2 cleaned up
+        const expectedSpeed = INITIAL_SPEED; // SCORE = 0 SO WE GO AT BASE SPEED
+        expect(nextState.obstacles).toHaveLength(1); // OBS-2 SHIFTED INTO OBLIVION
         expect(nextState.obstacles[0]!.x).toBe(100 - expectedSpeed * dt);
     });
 
@@ -219,8 +219,8 @@ describe("Dino Runner Game Engine - Pure State Updates", () => {
                 {
                     id: "obs-colliding",
                     type: "cactus-small",
-                    x: 55, // heavily overlapping dino horizontally
-                    y: GROUND_Y - 35, // overlapping vertically
+                    x: 55, // HITBOX COLLISION overlap IN X
+                    y: GROUND_Y - 35, // HITBOX COLLISION overlap IN Y
                     width: 17,
                     height: 35,
                 },
@@ -241,7 +241,7 @@ describe("Dino Runner Game Engine - Pure State Updates", () => {
             INVULNERABLE_DURATION,
         );
         expect(events).toContain("dino-hit");
-        // Collided obstacle should be removed or cleared from surrounding area to prevent multi-hit
+        // NUKING OBS SO WE DO NOT GET DOUBLE-HIT AND INSTANTLY DIE
         expect(nextState.obstacles).toHaveLength(0);
     });
 
@@ -250,7 +250,7 @@ describe("Dino Runner Game Engine - Pure State Updates", () => {
         state = {
             ...state,
             status: "running",
-            lives: 1, // last life
+            lives: 1, // ONE FOOT IN THE GRAVE
             runner: {
                 ...state.runner,
                 x: 50,
@@ -284,7 +284,7 @@ describe("Dino Runner Game Engine - Pure State Updates", () => {
         expect(nextState.lives).toBe(0);
         expect(nextState.status).toBe("game-over");
         expect(events).toContain("game-over");
-        expect(nextState.particles.length).toBeGreaterThan(0); // explosion sparks spawned
+        expect(nextState.particles.length).toBeGreaterThan(0); // DISINTEGRATION FIREWORKS SPARKED
     });
 
     test("Milestone event is emitted every 100 score points", () => {
@@ -292,7 +292,7 @@ describe("Dino Runner Game Engine - Pure State Updates", () => {
         state = {
             ...state,
             status: "running",
-            score: 995, // close to visual score 100 (which is actual score 1000)
+            score: 995, // TEETERING ON THE BRINK OF 100 VISUAL POINTS
             runner: {
                 ...state.runner,
                 dustTimer: 10,
@@ -300,7 +300,7 @@ describe("Dino Runner Game Engine - Pure State Updates", () => {
         };
 
         const keys: InputKeys = { jump: false, duck: false };
-        // Increase score past 1000
+        // FORCE SCORE PAST 1000
         const { nextState, events } = tickGame(
             state,
             keys,
@@ -320,22 +320,19 @@ describe("Dino Runner Game Engine - Pure State Updates", () => {
             ...state,
             status: "running",
             score: 1500, // score past threshold (100 visual / 1000 engine)
-            nextObstacleSpawnDist: 0, // force spawn
+            nextObstacleSpawnDist: 0, // FORCE THE SPAWNER TO SPIT AN OBSTACLE NOW
             runner: {
                 ...state.runner,
-                dustTimer: 10, // prevent particle generation consuming random calls
+                dustTimer: 10, // SUPPRESS DUST SO WE DO NOT WASTE RANDOM SEQUENCE CALLS
             },
         };
 
-        // Mock random sequence for spawning a bird and selecting low height:
-        // 1st random (spawnBird): 0.85 (>0.7 is true)
-        // 2nd random (birdHeightClass): 0.2 (<0.33 is low)
-        // 3rd random (spawn distance): 0.5
+        // SEQUENCE GENERATOR FOR DETERMINISTIC BIRD SELECTION MATHS
         let callCount = 0;
         const seqRandom = () => {
             callCount++;
-            if (callCount === 1) return 0.85; // spawn bird
-            if (callCount === 2) return 0.2; // low height class
+            if (callCount === 1) return 0.85; // BIRD SPAWN TRIGGERED
+            if (callCount === 2) return 0.2; // LOW FLYER SELECTION
             return 0.5;
         };
 

@@ -34,7 +34,7 @@ import {
     COLLISION_SPARK_COUNT,
     IMPACT_SCREENSHAKE,
     SCREENSHAKE_DECAY,
-} from "./constants";
+} from "@/game/engine/constants";
 import type {
     GameState,
     RunnerState,
@@ -43,7 +43,7 @@ import type {
     InputKeys,
     GameEvent,
     GameStatus,
-} from "./types";
+} from "@/game/engine/types";
 
 export const initGameState = (highScore: number): GameState => ({
     status: "ready",
@@ -107,28 +107,28 @@ export const tickGame = (
     readonly nextState: GameState;
     readonly events: ReadonlyArray<GameEvent>;
 } => {
-    // If cabinet is powered off, return state (update nothing)
+    // CABINET IS POWERED DOWN, WHY ARE WE TICKING? RETURN IMMEDIATELY, DO NOTHING!
     if (!state.poweredOn) {
         return { nextState: state, events: [] };
     }
 
     const events: GameEvent[] = [];
 
-    // If game is not running, update decorative systems only (clouds, screenshake, particles)
+    // GAME LOBBY DECORATION STATION: JIGGLE THE SHAKE, UPDATE PARTICLE FLUFF, DRIFT THE CLOUDS
     if (state.status !== "running") {
-        // Screenshake decay
+        // EARTHQUAKE ENERGETICS DAMPENING OVER TIME
         const nextScreenshake = Math.max(
             0,
             state.screenshake - state.screenshake * SCREENSHAKE_DECAY * dt,
         );
 
-        // Update clouds
+        // DRIFT THE FLUFFY DECEPTIVE CLOUDS TO THE LEFT
         const speed = INITIAL_SPEED;
         const updatedClouds = state.clouds
             .map((c) => ({ ...c, x: c.x - speed * CLOUD_SPEED_RATIO * dt }))
             .filter((c) => c.x > -100);
 
-        // Spawn clouds during ready/game-over screens for visual interest
+        // SPAWN CLOUDS SO THE PLAYER HAS SOMETHING TO STARE AT WHILE WEEPING OVER GAME OVER
         let nextCloudDist =
             state.nextCloudSpawnDist - speed * CLOUD_SPEED_RATIO * dt;
         const finalClouds = [...updatedClouds];
@@ -142,7 +142,7 @@ export const tickGame = (
                 MIN_CLOUD_SPAWN_GAP + random() * MAX_CLOUD_SPAWN_GAP_EXTRA;
         }
 
-        // Update particles
+        // UPDATE LAZY FLOATING PIXELS
         const updatedParticles = state.particles
             .map((p) => ({
                 ...p,
@@ -164,7 +164,7 @@ export const tickGame = (
         };
     }
 
-    // 1. Physics & Movement
+    // 1. DINO PHYSICS & KINETICS
     const speed = Math.min(
         MAX_SPEED,
         INITIAL_SPEED + (state.score / 10) * ACCELERATION_RATE,
@@ -191,12 +191,12 @@ export const tickGame = (
         }
     }
 
-    // Apply gravity
+    // GRAVITY DRAGS DINO DOWN TO HIS CRUEL CACTUS DESTINY
     const dinoHeight = isDucking ? DINO_DUCK_HEIGHT : DINO_HEIGHT;
     const dinoWidth = isDucking ? DINO_DUCK_WIDTH : DINO_WIDTH;
     const currentGroundY = GROUND_Y - dinoHeight;
 
-    // If dino was on the ground in the previous frame, keep it glued to the ground at the new height
+    // DINO SQUAT GLUE: LOCK THE BEAST ONTO THE DUST LINE IF HE WAS ALREADY GROUNDED
     const prevGroundY =
         GROUND_Y - (state.runner.ducking ? DINO_DUCK_HEIGHT : DINO_HEIGHT);
     const wasOnGround = state.runner.y >= prevGroundY - 1;
@@ -222,17 +222,17 @@ export const tickGame = (
         jumps = 0;
     }
 
-    // Invulnerability update
+    // DECREMENT IMMORTALITY COOLDOWN CLOCK
     const invulnerableTimeRemaining = Math.max(
         0,
         state.runner.invulnerableTimeRemaining - dt,
     );
 
-    // Dust particles runner
+    // DUST PARTICLE PUFF TIMERS
     let dustTimer = state.runner.dustTimer - dt;
     const newParticles: Particle[] = [];
 
-    // Land effect
+    // EXPLODE DUST ON LANDING FOR CINEMATIC FLAIR
     if (landed) {
         for (let i = 0; i < LAND_DUST_COUNT; i++) {
             newParticles.push({
@@ -248,7 +248,7 @@ export const tickGame = (
         }
     }
 
-    // Running dust
+    // SPIT RUNNING DUST SO HE LOOKS LIKE HE'S SPRINTING FOR HIS DEAR LIFE
     if (y >= currentGroundY && !isDucking) {
         if (dustTimer <= 0) {
             newParticles.push({
@@ -265,7 +265,7 @@ export const tickGame = (
         }
     }
 
-    // Running animation steps
+    // CYCLE THE LEG SPRITES SO IT LOOKS LIKE HE HAS KINETIC LEGS
     let runningTime = state.runner.runningTime;
     let step = state.runner.step;
     if (y >= currentGroundY) {
@@ -290,7 +290,7 @@ export const tickGame = (
         dustTimer,
     };
 
-    // 2. Obstacles Spawning & Update
+    // 2. OBSTACLE SPAGHETTI: SHIFT DESTRUCTIVE BODIES TO THE LEFT
     let nextObstacleSpawnDist = state.nextObstacleSpawnDist - speed * dt;
     const nextObstacles = state.obstacles
         .map((obs) => {
@@ -302,7 +302,7 @@ export const tickGame = (
     const finalObstacles = [...nextObstacles];
 
     if (nextObstacleSpawnDist <= 0) {
-        // Time to spawn!
+        // SPAWN PROTOCOL ENGAGED: LET'S CHOOSE A NEW FORM OF MISERY FOR THE PLAYER
         const canSpawnBird = state.score > BIRD_SPAWN_SCORE_THRESHOLD;
         const spawnBird = canSpawnBird && random() > 0.7;
 
@@ -331,10 +331,10 @@ export const tickGame = (
                 birdHeightClass,
             });
         } else {
-            // Cactus Small vs Large
+            // LARGE OR SMALL CACTI DESTRUCTIVE UNITS
             const isLarge = random() > 0.5;
             const height = isLarge ? 50 : 35;
-            // Variable width based on random groups of 1 to 3 cacti
+            // CACTUS CLUSTERING: PACK THEM TOGETHER TO ENSURE MAXIMUM STRESS
             const groupSize = 1 + Math.floor(random() * 3);
             const width = isLarge ? 25 * groupSize : 17 * groupSize;
 
@@ -349,13 +349,13 @@ export const tickGame = (
         }
 
         events.push("obstacle-spawn");
-        // Safe proportional gap calculation: larger gap at higher speeds so jumps remain reactable
+        // SPEED SCALING GAP: MAKE GAPS LARGER AS WE RUN FASTER SO THE JUMP IS PHYSICALLY POSSIBLE FOR HUMANS
         const gapScaling = speed / INITIAL_SPEED;
         nextObstacleSpawnDist =
             (MIN_OBSTACLE_GAP + random() * MAX_OBSTACLE_GAP_EXTRA) * gapScaling;
     }
 
-    // 3. Cloud Spawning & Update
+    // 3. CLOUDS UPDATE LOOP
     let nextCloudSpawnDist =
         state.nextCloudSpawnDist - speed * CLOUD_SPEED_RATIO * dt;
     const nextClouds = state.clouds
@@ -374,7 +374,7 @@ export const tickGame = (
             MIN_CLOUD_SPAWN_GAP + random() * MAX_CLOUD_SPAWN_GAP_EXTRA;
     }
 
-    // 4. Collision Checking
+    // 4. THE FATAL MOMENT: CHECK IF THE DINO BASHED HIS FACE INTO AN OBSTACLE
     let lives = state.lives;
     let status: GameStatus = state.status;
     let screenshake = state.screenshake;
@@ -393,7 +393,7 @@ export const tickGame = (
                 status = "game-over";
                 events.push("game-over");
 
-                // Crash particles (explosion of sparks)
+                // SPARK EXPLOSION APOCALYPSE: DISINTEGRATE DINO INTO CORAL-RED SHRAPNEL
                 for (let i = 0; i < COLLISION_SPARK_COUNT; i++) {
                     const angle = random() * Math.PI * 2;
                     const speedAmp = 100 + random() * 200;
@@ -409,14 +409,14 @@ export const tickGame = (
                     });
                 }
             } else {
-                // Recoverable collision: trigger blink invulnerability, screen shake, and clear obstacles nearby
+                // LUCKY RECOVERY: GIVE THE PLAYER A GOD-MODE FLASHING BREAK, SHAKE SCREEN, NUKING NEARBY CACTI
                 invulnerableTime = INVULNERABLE_DURATION;
                 screenshake = IMPACT_SCREENSHAKE;
                 finalObstaclesAfterCollision = finalObstacles.filter(
                     (obs) => obs.x > GAME_WIDTH * 0.6,
                 );
 
-                // Small impact particle puff
+                // DUST SHRAPNEL PUFF FROM IMPACT
                 for (let i = 0; i < 6; i++) {
                     newParticles.push({
                         x: nextRunner.x + dinoWidth,
@@ -433,7 +433,7 @@ export const tickGame = (
         }
     }
 
-    // 5. Update Particles
+    // 5. UPDATE FLOATING DEBRIS
     const activeParticles = state.particles
         .map((p) => ({
             ...p,
@@ -445,15 +445,12 @@ export const tickGame = (
 
     const finalParticles = [...activeParticles, ...newParticles];
 
-    // 6. Score & Milestones
+    // 6. SCORE TICKING ENGINE & HIGHSCORE CALCULATORS
     const scoreIncrease = dt * 10;
     const score = state.score + scoreIncrease;
     const highScore = Math.max(state.highScore, Math.floor(score / 10));
 
-    // Milestone sound triggers every 100 actual game score (which equates to 10 visual score points)
-    // Wait, let's see. Math.floor(score / 10) is the visual score.
-    // So visual score = 100 means score = 1000.
-    // Let's trigger milestone every 100 visual score points: score increase past 1000, 2000, 3000...
+    // CONGRATULATIONS FLASHBANG TRIPPERS: ALERT ON EVERY 100 VISUAL SCORE (1000 ENGINE SCORE)
     const prevVisualScore = Math.floor(state.score / 10);
     const nextVisualScore = Math.floor(score / 10);
     const milestoneTriggered =
@@ -466,7 +463,7 @@ export const tickGame = (
         milestoneFlashing = 1.5; // flash screen for 1.5 seconds
     }
 
-    // Screenshake linear decay
+    // SLOWLY STABILIZE EARTHQUAKE SHAKE BACK TO CALM
     const nextScreenshake = Math.max(0, screenshake - 30 * dt);
 
     return {

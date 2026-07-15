@@ -1,9 +1,9 @@
 import type { PointerEvent } from "react";
 import type { GameSnapshot } from "@/game/types";
-import { Screen } from "../../molecules/Screen";
-import { Button } from "../../atoms/Button";
-import { Led } from "../../atoms/Led";
-import { Speaker } from "../../atoms/Speaker";
+import { Screen } from "@/components/molecules/Screen";
+import { Button } from "@/components/atoms/Button";
+import { Led } from "@/components/atoms/Led";
+import { Speaker } from "@/components/atoms/Speaker";
 
 export interface ArcadeRunnerProps {
     readonly snapshot: GameSnapshot;
@@ -27,7 +27,7 @@ export const ArcadeRunner = ({
     toggleMuted,
 }: ArcadeRunnerProps) => {
     const handlePointerDown = (event: PointerEvent<HTMLDivElement>): void => {
-        // Avoid jumping if clicking interactive control buttons
+        // BRO DO NOT INITIATE A DINO LEAP IF THE USER IS JUST SPINNING KNOBS OR TOGGLING MUTE, COGNITIVE REASONING PLEASE
         if ((event.target as HTMLElement).closest("button")) return;
         jump();
     };
