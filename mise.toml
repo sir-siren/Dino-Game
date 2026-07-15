@@ -1,0 +1,41 @@
+[tools]
+bun = "1.3.13"
+
+[vars]
+container_name = "dino-game"
+image_name = "dino-game"
+host_port = "8080"
+container_port = "80"
+
+[tasks.dev]
+description = "Start the Vite development server on http://localhost:3000"
+run = "bun run dev --host 0.0.0.0"
+
+[tasks.container-build]
+description = "Build the production image with WSL Containers"
+run = "wslc.exe build -t {{ vars.image_name }} ."
+
+[tasks.container-run]
+description = "Build and start the production container on http://localhost:8080"
+depends = ["container-build"]
+run = "wslc.exe run -d --rm -p {{ vars.host_port }}:{{ vars.container_port }} --name {{ vars.container_name }} {{ vars.image_name }}"
+
+[tasks.container-status]
+description = "List WSL Containers"
+run = "wslc.exe container list --all"
+
+[tasks.container-logs]
+description = "Show logs for the Dino Game container"
+run = "wslc.exe container logs {{ vars.container_name }}"
+
+[tasks.container-stop]
+description = "Stop the Dino Game container"
+run = "wslc.exe container stop {{ vars.container_name }}"
+
+[tasks.container-delete]
+description = "Stop and remove the Dino Game container (it is started with --rm)"
+run = "wslc.exe container stop {{ vars.container_name }}"
+
+[tasks.image-list]
+description = "List locally built WSL Container images"
+run = "wslc.exe image list"

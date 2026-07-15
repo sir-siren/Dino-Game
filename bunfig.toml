@@ -1,0 +1,8 @@
+[run]
+bun = true
+
+[build]
+target = "browser"
+minify = true
+sourcemap = "external"
+splitting = true
