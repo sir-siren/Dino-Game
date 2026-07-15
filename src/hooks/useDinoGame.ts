@@ -239,7 +239,7 @@ export const useDinoGame = () => {
     useEffect(() => {
         let frameId = 0;
         let accumulatedTime = 0;
-        const FIXED_DT = 1 / 120;
+        const FIXED_DT = 1 / 60;
 
         const frame = (time: number): void => {
             const model = modelRef.current;
