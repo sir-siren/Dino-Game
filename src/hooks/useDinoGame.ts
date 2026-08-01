@@ -61,15 +61,32 @@ export const useDinoGame = () => {
 
     const publish = useCallback((): void => {
         const model = modelRef.current;
-        setSnapshot({
-            status: model.state.status,
-            score: Math.floor(model.state.score / 10),
-            highScore: model.state.highScore,
-            controller: model.controller,
-            poweredOn: model.state.poweredOn,
-            nightMode: model.state.nightMode,
-            muted: model.state.muted,
-            lives: model.state.lives,
+        const newScore = Math.floor(model.state.score / 10);
+
+        setSnapshot((prev) => {
+            if (
+                prev.status === model.state.status &&
+                prev.score === newScore &&
+                prev.highScore === model.state.highScore &&
+                prev.controller === model.controller &&
+                prev.poweredOn === model.state.poweredOn &&
+                prev.nightMode === model.state.nightMode &&
+                prev.muted === model.state.muted &&
+                prev.lives === model.state.lives
+            ) {
+                return prev;
+            }
+
+            return {
+                status: model.state.status,
+                score: newScore,
+                highScore: model.state.highScore,
+                controller: model.controller,
+                poweredOn: model.state.poweredOn,
+                nightMode: model.state.nightMode,
+                muted: model.state.muted,
+                lives: model.state.lives,
+            };
         });
     }, []);
 

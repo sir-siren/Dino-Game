@@ -1,0 +1,3 @@
+## 2024-05-24 - Unnecessary React Re-renders in Game Loop
+**Learning:** `useDinoGame` hook was calling `setSnapshot` with a new object literal inside `requestAnimationFrame` (60-120fps). Since React's `useState` uses `Object.is` for equality, returning a new object every frame forces React to re-render the entire component tree (UI, buttons, HUD) on every frame, even though the visible values (like `score: Math.floor(...)`) only change periodically.
+**Action:** Always use functional state updates with a shallow equality check inside tight game loops to allow React to bail out of unnecessary renders.
